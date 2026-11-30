@@ -7,6 +7,12 @@ and Issho follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+Documents can bound their history, and an idle document can compact into
+a new epoch that continues the last. Both are opt-in: without `:history`,
+`:journal` or `:compact`, a document keeps everything, as before.
+
 ### Added
 
 - Optional `:compact` saves idle documents in a new epoch that continues
@@ -15,7 +21,6 @@ and Issho follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   journal from the compacted state. It requires a store and savings of
   at least 64 KB and one quarter of the state. The
   `[:issho, :document, :compact]` telemetry event reports attempts.
-
 - Optional `:history` bounds retained transaction receipts. Transactions
   too old to distinguish from an accepted retry are refused as `:expired`.
 - Optional `:journal` folds older transactions into the stored `"initial"`
@@ -27,23 +32,19 @@ and Issho follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Browser pending work survives a compaction, including accepted edits
   whose reply was lost. Drafts from the preceding epoch remain eligible
   for retry. An epoch refusal reopens the document before later edits.
-
 - Expired browser edits are reported through `Room.onStaleDraft` and kept
   across reloads until `Room.discardStaleDraft` removes them.
 - Stale conditional transactions report exact change counts after a
   history fold. Journal replay failures return `:replay_failed` without
   stopping the authority.
-
 - Authority snapshot and content reads return `{:error, :timeout}` or
   `{:error, :unavailable}` when the authority is slow or gone. Revision
   reads accept a `:timeout` option, including `Issho.content/5`.
-
 - A batch stays open when the server accepts this browser's own
   transaction before it, and takes that revision as its base. Before, a
   person who typed on through a round trip sent a transaction about once a
   round trip, or with each change when the server answered faster than
   they typed, whatever the `batch` delay.
-
 - `Issho.content/4` (and `Issho.Authority.content_at/3`) answers the
   current revision with the content the authority keeps, without replaying
   the journal. Publishing what a person saw replayed the whole epoch, so a

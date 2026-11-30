@@ -48,7 +48,7 @@ work across all of them.
 ```elixir
 def deps do
   [
-    {:issho, "~> 0.6"}
+    {:issho, "~> 0.7"}
   ]
 end
 ```
